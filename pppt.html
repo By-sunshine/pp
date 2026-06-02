@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Presentasi Quick Sort - Algoritma Python</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+.slide {
+    display: none;
+}
+
+.slide.active {
+    display: flex;
+    animation: slideIn 0.5s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    z-index: -1;
+}
+
+.star {
+    position: absolute;
+    color: white;
+    animation: twinkle 2s infinite ease-in-out;
+}
+
+@keyframes twinkle {
+    0%,100% {
+        opacity: 0.3;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.2);
+    }
+}
+
+.meteor {
+    position: absolute;
+    font-size: 2rem;
+    color: white;
+    animation: fall 5s linear infinite;
+}
+
+@keyframes fall {
+    0% {
+        transform: translateY(-100px) rotate(45deg);
+        opacity: 0;
+    }
+
+    10% {
+        opacity: 1;
+    }
+
+    90% {
+        opacity: 1;
+    }
+
+    100% {
+        transform: translateY(100vh) rotate(45deg);
+        opacity: 0;
+    }
+}
+
+.planet {
+    position: absolute;
+    border-radius: 50%;
+    animation: orbit 20s linear infinite;
+}
+
+@keyframes orbit {
+    0% {
+        transform: rotate(0deg) translateX(200px) rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg) translateX(200px) rotate(-360deg);
+    }
+}
+</style>
+</head>
+
+<body class="bg-slate-900 text-white font-sans overflow-hidden">
+
+<div class="background">
+
+    <div class="star" style="top:10%; left:20%; font-size:1rem;">✦</div>
+    <div class="star" style="top:15%; left:50%; font-size:1.2rem;">✧</div>
+    <div class="star" style="top:30%; left:70%; font-size:0.8rem;">✦</div>
+    <div class="star" style="top:45%; left:80%; font-size:1.4rem;">✧</div>
+    <div class="star" style="top:65%; left:25%; font-size:1rem;">✦</div>
+    <div class="star" style="top:80%; left:60%; font-size:1.2rem;">✧</div>
+
+    <div class="meteor" style="top:0; left:70%; animation-delay:0s;">☄</div>
+    <div class="meteor" style="top:0; left:90%; animation-delay:3s;">☄</div>
+
+    <div class="planet"
+        style="width:50px;height:50px;background:radial-gradient(circle,#4f46e5,#9333ea);top:20%;left:10%;">
+    </div>
+
+    <div class="planet"
+        style="width:30px;height:30px;background:radial-gradient(circle,#06b6d4,#14b8a6);top:60%;left:80%;">
+    </div>
+
+    <div class="planet" style="font-size:3rem; top:30%; left:70%;">
+        ⚡
+    </div>
+
+</div>
+
+<div id="slide-container"
+    class="h-screen w-full flex flex-col items-center justify-center p-6">
+
+    <div class="slide active flex-col items-center justify-center text-center w-full h-full">
+
+        <h2 class="text-indigo-400 font-bold tracking-[0.3em] mb-4 uppercase text-sm">
+            Struktur Data & Algoritma - Python
+        </h2>
+
+        <h1
+            class="text-6xl md:text-8xl font-black mb-4 bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 to-purple-400">
+            QUICK SORT
+        </h1>
+
+        <p class="text-2xl text-slate-400 italic font-light mb-12">
+            "Algoritma Pengurutan Data Berbasis Divide and Conquer"
+        </p>
+
+        <div class="bg-slate-800/60 backdrop-blur-md px-12 py-6 rounded-3xl border border-slate-700/50 shadow-xl max-w-xl mx-auto">
+            <h3 class="text-indigo-400 font-bold tracking-wider uppercase text-md mb-3">
+                Kelompok 5
+            </h3>
+            <div class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-lg text-slate-200 font-medium">
+                <span>Alvinza</span>
+                <span class="text-slate-600">•</span>
+                <span>Abi</span>
+                <span class="text-slate-600">•</span>
+                <span>Byan</span>
+                <span class="text-slate-600">•</span>
+                <span>Nia</span>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="slide flex-col items-center justify-center text-center w-full h-full max-w-4xl mx-auto">
+
+        <h2 class="text-4xl font-bold mb-10 text-indigo-400">
+            Latar Belakang Algoritma
+        </h2>
+
+        <p class="text-3xl leading-relaxed mb-10 text-slate-200">
+            Ketika data berjumlah sangat besar, metode pengurutan sederhana seperti Bubble Sort menjadi terlalu lambat. Kita membutuhkan algoritma yang jauh lebih efisien dan agresif.
+        </p>
+
+        <div
+            class="bg-slate-800 p-10 rounded-3xl border-l-[12px] border-indigo-500 shadow-2xl">
+
+            <code class="text-2xl md:text-3xl font-mono text-indigo-300">
+                "Quick Sort adalah salah satu algoritma sorting tercepat saat ini"
+            </code>
+
+        </div>
+
+    </div>
+
+    <div class="slide flex-col items-center justify-center text-center w-full h-full">
+
+        <h2 class="text-4xl font-bold mb-12 text-indigo-400">
+            Agenda Pembahasan
+        </h2>
+
+        <div class="relative flex flex-col gap-6 text-2xl w-full max-w-xl">
+
+            <div
+                class="bg-indigo-500/20 px-10 py-5 rounded-2xl border border-indigo-500">
+                Apa itu Quick Sort?
+            </div>
+
+            <div
+                class="bg-purple-500/20 px-10 py-5 rounded-2xl border border-purple-500">
+                Konsep Pivot & Strategi Pembagian
+            </div>
+
+            <div
+                class="bg-pink-500/20 px-10 py-5 rounded-2xl border border-pink-500">
+                Analisis Kompleksitas Waktu
+            </div>
+
+            <div
+                class="bg-blue-500/20 px-10 py-5 rounded-2xl border border-blue-500">
+                Penerapan Nyata & Implementasi Python
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="slide flex-col items-center justify-center text-center w-full h-full max-w-5xl mx-auto">
+
+        <h2 class="text-4xl font-bold mb-12 text-indigo-400">
+            Konsep: Apa itu Quick Sort?
+        </h2>
+
+        <div
+            class="bg-slate-800 p-12 rounded-3xl border border-slate-700 shadow-2xl">
+
+            <p class="text-3xl leading-relaxed text-slate-100">
+                <span class="text-indigo-400 font-bold">Quick Sort</span> adalah algoritma pengurutan data yang menggunakan prinsip <span class="underline decoration-indigo-500">Divide and Conquer</span> (bagi dan taklukkan). Algoritma ini memecah list besar menjadi sub-list yang lebih kecil melalui bantuan sebuah elemen penanda.
+            </p>
+
+        </div>
+
+    </div>
+
+    <div class="slide flex-col items-center justify-center text-center w-full h-full max-w-5xl mx-auto">
+
+        <h2 class="text-4xl font-bold mb-12 text-indigo-400">
+            Memahami Cara Kerja: Jantung Rekursif
+        </h2>
+
+        <div
+            class="bg-slate-800 p-12 rounded-3xl border border-slate-700 shadow-2xl">
+
+            <p class="text-3xl leading-relaxed text-slate-100 italic">
+                Proses pengurutan dilakukan dengan memilih satu elemen sebagai <span class="text-purple-400 font-bold">Pivot</span>. Data yang lebih kecil dari pivot dipindah ke kiri, dan data yang lebih besar dipindah ke kanan. Proses ini diulang terus-menerus secara rekursif.
+            </p>
+
+        </div>
+
+    </div>
+
+    <div class="slide flex-col items-center justify-center text-center w-full h-full max-w-6xl mx-auto">
+
+        <h2 class="text-4xl font-bold mb-12 text-indigo-400">
+            Karakteristik Utama Quick Sort
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
+
+            <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 text-xl flex items-center justify-center">
+                ⚡ Sangat Cepat: Performa rata-rata mencapai O(n log n)
+            </div>
+
+            <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 text-xl flex items-center justify-center">
+                🧠 Rekursif: Memanggil dirinya sendiri untuk memproses sub-list
+            </div>
+
+            <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 text-xl flex items-center justify-center">
+                ⚖️ Unstable Sort: Posisi elemen kembar bisa berubah setelah diurutkan
+            </div>
+
+            <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 text-xl flex items-center justify-center">
+                💾 Hemat Memori: Mengurutkan langsung di tempat (In-place)
+            </div>
+
+            <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 text-xl flex items-center justify-center">
+                🎯 Kunci Utama: Pemilihan Pivot sangat menentukan kecepatan
+            </div>
+
+            <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 text-xl flex items-center justify-center">
+                🛠️ Divide & Conquer: Membagi masalah besar menjadi bagian kecil
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="slide flex-col items-center justify-center text-center w-full h-full">
+
+        <h2 class="text-4xl font-bold mb-12 text-indigo-400">
+            Penerapan dalam Dunia Nyata
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-5xl">
+
+            <div class="bg-slate-800 p-8 rounded-2xl border border-slate-700 text-xl">
+                <span class="font-bold text-indigo-400 block mb-2">Sistem Basis Data (Database)</span>
+                Mengurutkan jutaan data transaksi atau log secara kilat sebelum ditampilkan ke user.
+            </div>
+
+            <div class="bg-slate-800 p-8 rounded-2xl border border-slate-700 text-xl">
+                <span class="font-bold text-indigo-400 block mb-2">Mesin Pencari (Search Engine)</span>
+                Menyusun peringkat halaman web berdasarkan relevansi skor dalam hitungan milidetik.
+            </div>
+
+            <div class="bg-slate-800 p-8 rounded-2xl border border-slate-700 text-xl">
+                <span class="font-bold text-indigo-400 block mb-2">Fungsi Bawaan Bahasa (Built-in Sort)</span>
+                Banyak bahasa pemrograman menggunakan variasi Quick Sort sebagai fungsi sortir standar mereka.
+            </div>
+
+            <div class="bg-slate-800 p-8 rounded-2xl border border-slate-700 text-xl">
+                <span class="font-bold text-indigo-400 block mb-2">Pengolahan Grafika Komputer</span>
+                Mengurutkan objek-objek 3D berdasarkan jarak dari kamera agar rendering gambar tidak tumpang tindih.
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="slide flex-col items-center justify-center text-center w-full h-full">
+
+        <h2 class="text-4xl font-bold mb-12 text-indigo-400">
+            Analisis Skenario Kompleksitas
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-5xl">
+
+            <div class="bg-slate-800 p-8 rounded-2xl border border-slate-700 text-xl">
+                <span class="text-green-400 font-bold block mb-2">Best & Average Case: O(n log n)</span>
+                Terjadi ketika Pivot selalu membagi list menjadi dua bagian yang seimbang secara konsisten.
+            </div>
+
+            <div class="bg-slate-800 p-8 rounded-2xl border border-slate-700 text-xl">
+                <span class="text-red-400 font-bold block mb-2">Worst Case: O(n²)</span>
+                Terjadi jika Pivot yang dipilih adalah elemen terkecil/terbesar dari data yang sudah terurut.
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="slide flex-col items-center justify-center text-center w-full h-full">
+
+        <h2 class="text-4xl font-bold mb-12 text-indigo-400">
+            Langkah Pembagian (Partitioning)
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-5xl">
+
+            <div class="bg-slate-800 p-8 rounded-2xl border border-slate-700 text-xl flex items-center justify-center">
+                Pilih elemen terakhir atau tengah sebagai Pivot
+            </div>
+
+            <div class="bg-slate-800 p-8 rounded-2xl border border-slate-700 text-xl flex items-center justify-center">
+                Kumpulkan data yang lebih kecil dari pivot ke sisi kiri
+            </div>
+
+            <div class="bg-slate-800 p-8 rounded-2xl border border-slate-700 text-xl flex items-center justify-center">
+                Kumpulkan data yang lebih besar dari pivot ke sisi kanan
+            </div>
+
+            <div class="bg-slate-800 p-8 rounded-2xl border border-slate-700 text-xl flex items-center justify-center">
+                Gabungkan kembali: Kiri + Pivot + Kanan
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="slide flex-col items-center justify-center text-center w-full h-full">
+
+        <div
+            class="bg-slate-800 p-16 rounded-[4rem] border-2 border-slate-700 shadow-2xl max-w-3xl w-full">
+
+            <h2
+                class="text-5xl font-black mb-8 text-indigo-400 uppercase tracking-widest">
+                Sesi Demonstrasi
+            </h2>
+
+            <div class="text-8xl mb-8 animate-pulse">
+                💻
+            </div>
+
+            <p class="text-2xl text-slate-200 leading-relaxed italic">
+                Mari kita jalankan implementasi struktur fungsi kode program Quick Sort menggunakan Python!
+            </p>
+
+        </div>
+
+    </div>
+
+    <div class="slide flex-col items-center justify-center text-center w-full h-full max-w-5xl mx-auto p-10">
+
+        <div
+            class="bg-indigo-900/40 p-12 md:p-20 rounded-[3rem] border border-indigo-500/30 shadow-2xl relative">
+
+            <h2 class="text-5xl font-black mb-10 text-indigo-400 uppercase">
+                Kesimpulan
+            </h2>
+
+            <p
+                class="text-2xl md:text-3xl leading-snug text-slate-100 italic font-medium">
+
+                "Quick Sort menawarkan kecepatan luar biasa untuk pengolahan data skala besar berkat pendekatan Divide and Conquer. Melalui pemahaman rekursi dan pemilihan pivot yang tepat, efisiensi optimal dapat dicapai."
+
+            </p>
+
+        </div>
+
+    </div>
+
+    <div class="slide flex-col items-center justify-center text-center w-full h-full">
+
+        <h1
+            class="text-7xl md:text-9xl font-black mb-8 bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 to-purple-400">
+            TERIMA KASIH
+        </h1>
+
+        <div class="h-2 w-32 bg-indigo-500 rounded-full mx-auto mb-10"></div>
+
+        <p class="text-3xl text-slate-400 font-light tracking-widest">
+            PRESENTASI KELOMPOK 5
+        </p>
+
+    </div>
+
+    <div
+        class="fixed bottom-12 flex space-x-10 items-center bg-slate-800/90 backdrop-blur-xl px-10 py-4 rounded-full border border-white/10 shadow-2xl">
+
+        <button onclick="prevSlide()"
+            class="hover:text-indigo-400 transition-all font-bold uppercase tracking-widest text-sm">
+            Prev
+        </button>
+
+        <span id="slide-num"
+            class="text-indigo-400 font-mono text-lg font-bold w-16 text-center tracking-tighter">
+            1 / 12
+        </span>
+
+        <button onclick="nextSlide()"
+            class="hover:text-indigo-400 transition-all font-bold uppercase tracking-widest text-sm">
+            Next
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+let currentSlide = 0;
+
+const slides = document.querySelectorAll('.slide');
+const slideNum = document.getElementById('slide-num');
+
+function showSlide(n) {
+
+    slides[currentSlide].classList.remove('active');
+
+    currentSlide = (n + slides.length) % slides.length;
+
+    slides[currentSlide].classList.add('active');
+
+    slideNum.innerText = `${currentSlide + 1} / ${slides.length}`;
+}
+
+// Menghubungkan fungsi ke tombol
+function nextSlide() {
+    showSlide(currentSlide + 1);
+}
+
+function prevSlide() {
+    showSlide(currentSlide - 1);
+}
+2
+// Navigasi menggunakan keyboard (Panah Kanan/Spasi untuk maju, Panah Kiri untuk mundur)
+document.addEventListener('keydown', (e) => {
+
+    if (e.key === 'ArrowRight' || e.key === ' ') {
+        nextSlide();
+    }
+
+    if (e.key === 'ArrowLeft') {
+        prevSlide();
+    }
+
+});
+
+</script>
+
+</body>
+</html>
